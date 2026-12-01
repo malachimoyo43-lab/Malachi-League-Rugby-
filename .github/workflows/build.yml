@@ -1,4 +1,3 @@
-
 name: Build Malachi Rugby
 
 on:
@@ -23,19 +22,32 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Fix missing src folder
+      - name: Fix folders - rebuild data audio components src
         run: |
-          mkdir -p src
-          if [ ! -f src/main.tsx ]; then
-            echo "import React from 'react'" > src/main.tsx
-            echo "import { createRoot } from 'react-dom/client'" >> src/main.tsx
-            echo "import App from '../App'" >> src/main.tsx
-            echo "import './index.css'" >> src/main.tsx
-            echo "createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>)" >> src/main.tsx
-          fi
+          mkdir -p src data audio components
+          echo "--- Root files ---"
+          ls -la *.ts *.tsx *.css 2>/dev/null || true
+          echo "--- Copying flat files into folders so imports work ---"
+          for f in *.ts *.tsx; do
+            [ -f "$f" ] || continue
+            cp "$f" "data/$f" 2>/dev/null || true
+            cp "$f" "audio/$f" 2>/dev/null || true
+            cp "$f" "components/$f" 2>/dev/null || true
+            cp "$f" "src/$f" 2>/dev/null || true
+          done
+          echo "--- Creating src/main.tsx ---"
+          echo "import React from 'react'" > src/main.tsx
+          echo "import { createRoot } from 'react-dom/client'" >> src/main.tsx
+          echo "import App from '../App'" >> src/main.tsx
+          echo "import './index.css'" >> src/main.tsx
+          echo "createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>)" >> src/main.tsx
           if [ ! -f src/index.css ]; then
-            touch src/index.css
+            cp App.css src/index.css 2>/dev/null || touch src/index.css
           fi
+          echo "--- Folders now ---"
+          ls -la data/ | head -n 50
+          ls -la components/ | head -n 50
+          ls -la audio/ | head -n 50
           ls -la src/
 
       - name: Build application
