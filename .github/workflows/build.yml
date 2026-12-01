@@ -1,4 +1,3 @@
-
 name: Build Malachi Rugby
 
 on:
@@ -23,12 +22,20 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Fix folders - rebuild all folders
+      - name: Fix folders - rebuild all folders + firebase
         run: |
-          mkdir -p src data audio components services utils hooks lib types
+          mkdir -p src data audio components services utils hooks lib types game
           echo "--- Root files ---"
-          ls -la *.ts *.tsx *.css 2>/dev/null || true
-          echo "--- Copying flat files into ALL folders so imports work ---"
+          ls -la *.ts *.tsx *.css *.json 2>/dev/null || true
+          echo "--- Create missing firebase config if not exists ---"
+          if [ ! -f firebase-applet-config.json ]; then
+            echo '{"apiKey":"dummy","authDomain":"dummy.firebaseapp.com","projectId":"dummy","storageBucket":"dummy.appspot.com","messagingSenderId":"0000000000","appId":"1:0000000000:web:dummy"}' > firebase-applet-config.json
+          fi
+          cp firebase-applet-config.json data/ 2>/dev/null || true
+          cp firebase-applet-config.json services/ 2>/dev/null || true
+          cp firebase-applet-config.json src/ 2>/dev/null || true
+          cp firebase-applet-config.json game/ 2>/dev/null || true
+          echo "--- Copying flat files into ALL folders ---"
           for f in *.ts *.tsx; do
             [ -f "$f" ] || continue
             cp "$f" "data/$f" 2>/dev/null || true
@@ -39,7 +46,15 @@ jobs:
             cp "$f" "hooks/$f" 2>/dev/null || true
             cp "$f" "lib/$f" 2>/dev/null || true
             cp "$f" "types/$f" 2>/dev/null || true
+            cp "$f" "game/$f" 2>/dev/null || true
             cp "$f" "src/$f" 2>/dev/null || true
+          done
+          for f in *.json; do
+            [ -f "$f" ] || continue
+            cp "$f" "data/$f" 2>/dev/null || true
+            cp "$f" "services/$f" 2>/dev/null || true
+            cp "$f" "game/$f" 2>/dev/null || true
+            cp "$f" "components/$f" 2>/dev/null || true
           done
           echo "--- Creating src/main.tsx ---"
           echo "import React from 'react'" > src/main.tsx
@@ -50,8 +65,9 @@ jobs:
           if [ ! -f src/index.css ]; then
             cp App.css src/index.css 2>/dev/null || touch src/index.css
           fi
-          echo "--- Check services ---"
-          ls -la services/ | head -n 50
+          echo "--- Check game folder ---"
+          ls -la game/ | head -n 50
+          ls -la firebase-applet-config.json
 
       - name: Build application
         run: npm run build
