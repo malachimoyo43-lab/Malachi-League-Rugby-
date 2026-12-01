@@ -1,3 +1,4 @@
+
 name: Build Malachi Rugby
 
 on:
@@ -21,6 +22,21 @@ jobs:
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
+
+      - name: Fix missing src folder
+        run: |
+          mkdir -p src
+          if [ ! -f src/main.tsx ]; then
+            echo "import React from 'react'" > src/main.tsx
+            echo "import { createRoot } from 'react-dom/client'" >> src/main.tsx
+            echo "import App from '../App'" >> src/main.tsx
+            echo "import './index.css'" >> src/main.tsx
+            echo "createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>)" >> src/main.tsx
+          fi
+          if [ ! -f src/index.css ]; then
+            touch src/index.css
+          fi
+          ls -la src/
 
       - name: Build application
         run: npm run build
