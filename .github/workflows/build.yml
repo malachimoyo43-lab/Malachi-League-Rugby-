@@ -1,3 +1,4 @@
+
 name: Build Malachi Rugby
 
 on:
@@ -22,17 +23,22 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Fix folders - rebuild data audio components src
+      - name: Fix folders - rebuild all folders
         run: |
-          mkdir -p src data audio components
+          mkdir -p src data audio components services utils hooks lib types
           echo "--- Root files ---"
           ls -la *.ts *.tsx *.css 2>/dev/null || true
-          echo "--- Copying flat files into folders so imports work ---"
+          echo "--- Copying flat files into ALL folders so imports work ---"
           for f in *.ts *.tsx; do
             [ -f "$f" ] || continue
             cp "$f" "data/$f" 2>/dev/null || true
             cp "$f" "audio/$f" 2>/dev/null || true
             cp "$f" "components/$f" 2>/dev/null || true
+            cp "$f" "services/$f" 2>/dev/null || true
+            cp "$f" "utils/$f" 2>/dev/null || true
+            cp "$f" "hooks/$f" 2>/dev/null || true
+            cp "$f" "lib/$f" 2>/dev/null || true
+            cp "$f" "types/$f" 2>/dev/null || true
             cp "$f" "src/$f" 2>/dev/null || true
           done
           echo "--- Creating src/main.tsx ---"
@@ -44,11 +50,8 @@ jobs:
           if [ ! -f src/index.css ]; then
             cp App.css src/index.css 2>/dev/null || touch src/index.css
           fi
-          echo "--- Folders now ---"
-          ls -la data/ | head -n 50
-          ls -la components/ | head -n 50
-          ls -la audio/ | head -n 50
-          ls -la src/
+          echo "--- Check services ---"
+          ls -la services/ | head -n 50
 
       - name: Build application
         run: npm run build
